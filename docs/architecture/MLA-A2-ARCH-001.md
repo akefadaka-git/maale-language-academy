@@ -6,7 +6,7 @@
 | Document ID | MLA-A2-ARCH-001 |
 | Version | 1.0 |
 | Prepared | 2026-12-21 |
-| Status | **A2 technical evaluation complete — owner ratification required before A3** |
+| Status | **A2 owner-ratified — policy baseline approved; A3 entry gates remain open** |
 | Baseline | A1 document MLA-A1-REQ-001 |
 | Inspected repository commit | f817736023c94b3413fd9134bfb1b314879ec1c2 |
 | Scope | Read-only architecture evaluation and recommendations |
@@ -23,7 +23,7 @@ Recommend a **standalone, offline-first modular application** with two client ap
 - API: versioned HTTPS JSON REST API with OpenAPI contract.
 - Operations: one independently deployable Academy environment; no dependency on Maale Bible or ARNA services.
 
-This is a recommended target architecture, not an implementation authorization or final technology freeze. A3 must begin only after the owner ratifies the decisions in Section 15.
+This is the owner-ratified target architecture baseline. The owner ratified all 12 ADRs on 2026-12-21. The policy decisions recorded in Section 17 were approved on 2026-12-21 and 2026-12-22. These approvals do not authorize A3 implementation, scaffolding, workflow creation, merge, release, hosting provisioning, production changes or deployment.
 
 The design deliberately avoids microservices, Kubernetes, mandatory paid AI, mandatory third-party identity, and a large operational footprint. The system should start as a modular monolith and split services only when measured scale or isolation requirements justify it.
 
@@ -344,7 +344,7 @@ Do not rely on device wall-clock time to decide which formal assessment or certi
 ### 6.5 Offline assessment and credential integrity
 
 - Practice quizzes and ordinary unit practice should be fully usable offline.
-- Offline formal examinations may be recorded as **pending verification** if the owner chooses to permit them; they must not issue a certificate while unverified.
+- Offline formal examinations may be recorded as **pending verification**; they must not issue a certificate while unverified. The owner approved this policy on 2026-12-21.
 - The server must validate assessment version, attempt policy, scoring rules, duplicate submissions and available evidence before accepting an offline result.
 - A device signature can help bind a submission to a registered device but cannot prove that a compromised client displayed the correct questions or prevented tampering.
 - If stronger examination integrity is required, require an online exam session or a controlled supervised mode. This trade-off needs owner approval before formal exams are enabled.
@@ -511,67 +511,117 @@ Automated tests must run against the exact commit being evaluated. CI workflow d
 
 ## 13. Open decisions and external dependencies
 
-These are not technical facts that can be resolved by repository inspection:
+These are the remaining dependencies and planning decisions that cannot be closed by repository inspection:
 
-1. Identify and appoint the qualified Maale language specialist/review panel.
-2. Confirm canonical Maale language tag, script/orthographic metadata and approved input/rendering requirements.
-3. Decide whether a learner account is optional for all study and required only for sync/certificates (recommended), or required from first use.
-4. Decide whether formal examinations may be taken offline as pending verification or must be online/supervised.
-5. Define formal retake rules and detailed competency sub-score thresholds before formal exams are enabled.
-6. Approve child/guardian consent, retention, export and deletion policy.
-7. Select hosting and media storage based on current cost, quotas, backup and data-location requirements.
-8. Confirm the initial certificate identity fields and public verification disclosure.
-9. Confirm whether learner-entered writing is retained indefinitely, until account deletion, or for a shorter policy-defined period.
+1. Obtain actual Maale language-specialist feedback through the owner and confirm the canonical Maale language tag, script/orthographic metadata and approved input/rendering requirements. Specialists provide feedback directly to the owner; the owner relays consolidated feedback. No GitHub account or programming skill is required of language specialists.
+2. Confirm detailed competency sub-score thresholds and rubrics with language-specialist input before formal exams are enabled.
+3. Complete legal verification of the approved child/guardian privacy baseline against applicable Ethiopian privacy and child-protection requirements before public launch.
+4. Select hosting provider and primary region after cost, reliability and data-location review. No provider or region has been selected or provisioned.
+5. Complete implementation-level threat, retention, recovery and operational design during separately authorized A3 planning.
 
 ## 14. A2 evaluation result
 
 | Evaluation area | Result |
 |---|---|
 | Repository reconciliation | Complete — documentation-only baseline confirmed |
-| Overall architecture | Recommendation complete |
-| Android technology evaluation | Recommendation complete |
-| Web technology evaluation | Recommendation complete |
-| Backend/database evaluation | Recommendation complete |
+| Overall architecture | Recommendation complete and owner-ratified |
+| Android technology evaluation | Recommendation complete and owner-ratified |
+| Web technology evaluation | Recommendation complete and owner-ratified |
+| Backend/database evaluation | Recommendation complete and owner-ratified |
 | Proposed logical data model | Complete at domain/entity level |
 | Offline storage and synchronization | Protocol and conflict policy defined |
-| Security and permissions | Threat model and proposed RBAC defined |
-| Privacy and child safeguarding | Controls identified; policy decisions remain |
-| Hosting/cost evaluation | Deployment pattern defined; provider decision remains |
+| Security and permissions | Threat model and proposed RBAC defined; ADRs ratified |
+| Privacy and child safeguarding | Owner-approved design baseline; Ethiopian legal verification remains before launch |
+| Hosting/cost evaluation | Owner-approved baseline; provider/region selection deferred pending review |
 | Implementation readiness | **Not authorized** |
-| Owner ratification | **Pending** |
+| Owner ratification | **Complete — 12/12 ADRs approved on 2026-12-21** |
 
-A2 technical evaluation is complete as a proposed architecture baseline. A2 cannot be called owner-ratified until the owner reviews and accepts the technology and policy decisions. No application implementation is authorized by this document.
+A2 technical evaluation and owner ratification are complete. The approved architecture and policy baselines do not constitute implementation authorization. No application implementation is authorized by this document.
 
-## 15. Decisions requested from the owner
+## 15. Owner-ratified architecture decisions
 
-Please review the following recommended decisions before A3:
+The owner explicitly approved all 12 recommended architecture decisions as written on **2026-12-21**:
 
-| ID | Recommended decision | Owner status |
+| ID | Approved decision | Owner status |
 |---|---|---|
-| ADR-01 | Kotlin + Jetpack Compose for Android | Pending |
-| ADR-02 | React + TypeScript + Vite PWA for Web | Pending |
-| ADR-03 | Laravel modular monolith + PostgreSQL backend | Pending |
-| ADR-04 | Room on Android; IndexedDB + Cache Storage on Web | Pending |
-| ADR-05 | Versioned REST API with OpenAPI contract | Pending |
-| ADR-06 | Local-only anonymous learning; account required for cross-device sync and centrally issued certificates | Pending |
-| ADR-07 | Transactional outbox, idempotent operations and explicit per-entity conflict policies | Pending |
-| ADR-08 | Formal offline exam attempts remain pending verification; certificates are server-issued only | Pending |
-| ADR-09 | Fine-grained RBAC, MFA for privileged roles and separation of content review/publication | Pending |
-| ADR-10 | No direct messages, public learner profiles or leaderboards in v1 | Pending |
-| ADR-11 | No paid AI or mandatory paid third-party service in core learning workflows | Pending |
-| ADR-12 | Independent Academy backend/data; no Maale Bible or ARNA coupling | Pending |
+| ADR-01 | Kotlin + Jetpack Compose for Android | **Approved 2026-12-21** |
+| ADR-02 | React + TypeScript + Vite PWA for Web | **Approved 2026-12-21** |
+| ADR-03 | Laravel modular monolith + PostgreSQL backend | **Approved 2026-12-21** |
+| ADR-04 | Room on Android; IndexedDB + Cache Storage on Web | **Approved 2026-12-21** |
+| ADR-05 | Versioned REST API with OpenAPI contract | **Approved 2026-12-21** |
+| ADR-06 | Local-only anonymous learning; account required for cross-device sync and centrally issued certificates | **Approved 2026-12-21** |
+| ADR-07 | Transactional outbox, idempotent operations and explicit per-entity conflict policies | **Approved 2026-12-21** |
+| ADR-08 | Formal offline exam attempts remain pending verification; certificates are server-issued only | **Approved 2026-12-21** |
+| ADR-09 | Fine-grained RBAC, MFA for privileged roles and separation of content review/publication | **Approved 2026-12-21** |
+| ADR-10 | No direct messages, public learner profiles or leaderboards in v1 | **Approved 2026-12-21** |
+| ADR-11 | No paid AI or mandatory paid third-party service in core learning workflows | **Approved 2026-12-21** |
+| ADR-12 | Independent Academy backend/data; no Maale Bible or ARNA coupling | **Approved 2026-12-21** |
 
-## 16. A3 entry gate
+## 16. A3 entry gate and authorization boundary
 
-A3 implementation planning may begin only after:
-- Owner ratifies or revises the ADR decisions above.
-- Language specialist identification and content governance approach are operationally credible.
-- Formal assessment and retake policy is sufficiently defined for any exam functionality being implemented.
-- Child privacy, consent, retention and guardian-access policy is approved.
-- A hosting/cost approach and data recovery plan are selected.
-- Separate explicit owner authorization is given for implementation.
+A3 entry-gate closure requires:
 
-Even after A2 ratification, implementation, repository scaffolding, workflow creation, merge, release, production changes and deployment each remain subject to the appropriate explicit authorization and lifecycle gates.
+- A2 architecture ratification (complete; 12/12 ADRs approved).
+- Owner-approved formal examination/retake policy (approved; detailed language competency rubrics remain to be confirmed before formal exams are enabled).
+- Owner-approved child/guardian privacy baseline (approved; applicable Ethiopian legal verification remains a pre-launch requirement).
+- Owner-approved hosting, storage and recovery baseline (approved; provider and region selection remain deferred pending review).
+- Owner-approved certificate identity and public verification policy (approved).
+- Owner-approved learner writing retention policy (approved).
+- Actual Maale language-specialist feedback and confirmation of language standards/metadata (outstanding).
+- Documentation reconciliation (this update) and separate explicit owner authorization to begin A3 implementation.
+
+A3 implementation remains **not authorized**. Approval of this document update is not A3 authorization. Implementation, repository scaffolding, workflow creation, merge, release, hosting provisioning, production changes and deployment each remain subject to their own explicit authorization and lifecycle gates.
+
+## 17. Owner-approved policy decisions
+
+### 17.1 Formal examination and retake policy — approved 2026-12-21
+
+- Level examination pass threshold: 70%; final proficiency assessment pass threshold: 75%; practice quizzes may be attempted without limit (A1-approved).
+- One initial formal attempt. Following an unsuccessful attempt, a seven-day waiting period applies before a retake.
+- Maximum three attempts per exam version.
+- Preserve every attempt, score and result.
+- Offline formal attempts remain pending server verification.
+- Certificates are issued only by the server.
+- Detailed competency sub-score thresholds and rubrics must be confirmed before formal examinations are enabled.
+
+### 17.2 Child and guardian privacy baseline — approved 2026-12-21
+
+- Collect only learner information necessary for the educational purpose.
+- Permit local learning without an account.
+- Obtain guardian consent wherever legally required.
+- Restrict guardian access to appropriate, authorized purposes.
+- Provide data correction, export and deletion mechanisms.
+- Restrict administrative access and maintain audit records.
+- Verify applicable Ethiopian privacy and child-protection requirements before public launch. This is a required legal gate, not a claim that legal review is complete.
+
+### 17.3 Hosting, storage and recovery baseline — approved 2026-12-22
+
+- Use one independent Academy backend with PostgreSQL.
+- Use versioned object storage for learning media and certificate documents.
+- Defer hosting provider and primary-region selection until cost, reliability and data-location review is completed.
+- Maintain encrypted database backups and a separately protected backup copy.
+- Perform daily database backups.
+- Document restoration procedures and complete a successful restore test before launch.
+- Do not make paid AI or a paid third-party service mandatory for core learning.
+- No provider has been selected, no infrastructure has been provisioned, and no deployment is authorized by this approval.
+
+### 17.4 Certificate identity and public verification — approved 2026-12-22
+
+Certificates contain the learner-selected display name, Academy name, certificate type/achieved level, unique opaque verification ID, issue date, curriculum and assessment version, achievement status, and authorized Academy issuing mark. Public verification confirms authenticity and achievement while disclosing only the minimum distinguishing information. It must not expose contact details, date of birth or internal account IDs.
+
+### 17.5 Learner writing retention — approved 2026-12-22
+
+- Local-only writing remains on the learner's device until the learner deletes it or device data is removed.
+- Synced writing remains while the learner's account is active.
+- After account deletion, identifiable writing is deleted from active systems within 30 days.
+- Backup copies expire within an additional 90 days, except where a legal hold applies.
+- Learner writing is not used to train AI models.
+- Anonymized aggregate use requires an appropriate lawful basis and safeguards.
+
+### 17.6 Language-specialist review process and outstanding validation
+
+The owner clarified that qualified Maale speakers/language specialists provide feedback directly to the owner; the owner relays consolidated feedback for incorporation. Specialists do not need GitHub accounts or programming skills, and no GitHub reviewer is required. This agreed process does not waive language validation. Actual feedback and confirmation of character inventory, orthography, spelling, pronunciation, vocabulary, grammar, sample texts, canonical BCP 47 tag and orthographic metadata remain outstanding. Do not invent or assume these language standards.
+
 
 ---
 
