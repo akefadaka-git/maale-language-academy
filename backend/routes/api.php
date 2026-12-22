@@ -8,6 +8,7 @@ use Modules\Certificates\Http\Controllers\CertificateVerificationController;
 use Modules\Authorization\Http\Controllers\RoleCatalogController;
 use Modules\Authorization\Http\Controllers\CurriculumReviewQueueController;
 use Modules\Authorization\Http\Controllers\CurriculumPublicationQueueController;
+use Modules\Authorization\Http\Controllers\RoleProvisioningController;
 
 Route::get('/v1/health', HealthController::class);
 Route::get('/v1/curriculum/manifest', CurriculumManifestController::class);
@@ -26,4 +27,13 @@ Route::middleware('auth:sanctum')->group(function (): void {
 
     Route::get('/v1/admin/curriculum/publication-queue', CurriculumPublicationQueueController::class)
         ->middleware('permission:content.publish');
+
+    Route::post('/v1/admin/users/{userId}/roles', [RoleProvisioningController::class, 'assign'])
+        ->where('userId', '[0-9a-fA-F-]{36}')
+        ->middleware('permission:authorization.roles.assign');
+
+    Route::delete('/v1/admin/users/{userId}/roles/{roleKey}', [RoleProvisioningController::class, 'revoke'])
+        ->where('userId', '[0-9a-fA-F-]{36}')
+        ->where('roleKey', '[a-z][a-z0-9_]{0,79}')
+        ->middleware('permission:authorization.roles.assign');
 });
