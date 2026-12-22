@@ -50,6 +50,7 @@ class BackendApiTest extends TestCase
         $owner = User::query()->create(['id' => (string) Str::uuid(), 'name' => 'Owner']);
         $other = User::query()->create(['id' => (string) Str::uuid(), 'name' => 'Other']);
         $device = (string) Str::uuid();
+        $this->grantLearnerSync($owner);
         DB::table('learner_devices')->insert([
             'id' => $device, 'user_id' => $other->id, 'platform' => 'android',
             'created_at' => now(), 'updated_at' => now(),
@@ -67,6 +68,25 @@ class BackendApiTest extends TestCase
             ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('deviceId');
+    }
+
+    private function grantLearnerSync(User $user): void
+    {
+        $roleId = (string) Str::uuid();
+        $permissionId = (string) Str::uuid();
+        DB::table('roles')->insert([
+            'id' => $roleId, 'key' => 'learner', 'name' => 'Learner',
+            'is_system' => true, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        DB::table('permissions')->insert([
+            'id' => $permissionId, 'key' => 'learner.sync', 'name' => 'Synchronize learner data',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        DB::table('role_permission')->insert([
+            'role_id' => $roleId, 'permission_id' => $permissionId,
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $user->assignRole('learner');
     }
 
     public function test_unknown_certificate_identifier_is_not_found(): void
