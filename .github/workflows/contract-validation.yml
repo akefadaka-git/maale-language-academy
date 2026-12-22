@@ -1,6 +1,9 @@
 name: Academy backend and contract validation
 
 on:
+  push:
+    branches:
+      - feat/a3-foundation
   pull_request:
     branches:
       - main
@@ -9,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: academy-validation-${{ github.event.pull_request.number || github.ref }}
+  group: academy-validation-${{ github.event.pull_request.head.ref || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
