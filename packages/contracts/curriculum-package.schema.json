@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maalearna.example/schemas/curriculum-package.schema.json",
+  "title": "Maale Language Academy Curriculum Package",
+  "description": "A versioned package envelope. The schema defines structure only and does not assert or invent Maale linguistic standards or content.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "packageId",
+    "version",
+    "status",
+    "languageMetadata",
+    "levels"
+  ],
+  "properties": {
+    "packageId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "in_review",
+        "approved",
+        "published",
+        "withdrawn"
+      ]
+    },
+    "languageMetadata": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "$ref": "#/$defs/languageMetadata"
+      }
+    },
+    "levels": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "$ref": "#/$defs/level"
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "publication": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "publishedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "manifestSha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "publisherId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "publishedAt",
+        "manifestSha256",
+        "publisherId"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "languageMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "languageId",
+        "displayName",
+        "bcp47Tag",
+        "metadataStatus"
+      ],
+      "properties": {
+        "languageId": {
+          "type": "string",
+          "enum": [
+            "maale",
+            "am",
+            "en"
+          ]
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bcp47Tag": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "script": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "orthographyVersion": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "metadataStatus": {
+          "type": "string",
+          "enum": [
+            "unverified",
+            "verified"
+          ]
+        },
+        "evidenceReference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "level": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "levelNumber",
+        "levelKey",
+        "contentStatus",
+        "units"
+      ],
+      "properties": {
+        "levelNumber": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "levelKey": {
+          "type": "string",
+          "minLength": 1
+        },
+        "contentStatus": {
+          "type": "string",
+          "enum": [
+            "empty",
+            "draft",
+            "in_review",
+            "approved",
+            "published"
+          ]
+        },
+        "units": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "unitKey",
+              "contentStatus"
+            ],
+            "properties": {
+              "unitKey": {
+                "type": "string"
+              },
+              "contentStatus": {
+                "type": "string",
+                "enum": [
+                  "empty",
+                  "draft",
+                  "in_review",
+                  "approved",
+                  "published"
+                ]
+              },
+              "lessonReferences": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    }
+  }
+}

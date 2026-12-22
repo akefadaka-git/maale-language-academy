@@ -1,0 +1,107 @@
+name: Academy backend and contract validation
+
+on:
+  push:
+    branches:
+      - feat/a3-foundation
+
+permissions:
+  contents: read
+
+concurrency:
+  group: academy-validation-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  contracts:
+    name: Validate API and curriculum contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate contract JSON
+        run: |
+          python -m json.tool packages/contracts/openapi.json > /dev/null
+          python -m json.tool packages/contracts/curriculum-package.schema.json > /dev/null
+      - name: Run contract integrity tests
+        run: python -m unittest discover -s tests -v
+
+  backend-sqlite:
+    name: Laravel feature tests (SQLite)
+    needs: contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: mbstring, pdo_sqlite, sqlite3, intl
+          coverage: none
+      - name: Validate Composer manifest
+        run: composer validate --no-check-publish
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist
+      - name: Run SQLite migrations and feature tests
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ":memory:"
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+        run: vendor/bin/phpunit --testsuite Feature
+
+  backend-postgres:
+    name: PostgreSQL 16 migration and feature tests
+    needs: backend-sqlite
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: maale_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d maale_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: mbstring, pdo_pgsql, intl
+          coverage: none
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist
+      - name: Run PostgreSQL migrations and feature tests
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: maale_test
+          DB_USERNAME: postgres
+          DB_PASSWORD: postgres
+          DB_SSLMODE: prefer
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+        run: vendor/bin/phpunit --testsuite Feature

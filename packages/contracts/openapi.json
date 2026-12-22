@@ -1,0 +1,428 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Maale Language Academy API",
+    "version": "1.0.0",
+    "description": "Versioned API contract for the standalone Maale Language Academy. Core learning supports anonymous local-only use; account-backed endpoints are explicitly secured."
+  },
+  "servers": [
+    {
+      "url": "/api/v1",
+      "description": "Version 1 API base path"
+    }
+  ],
+  "tags": [
+    {
+      "name": "System"
+    },
+    {
+      "name": "Curriculum"
+    },
+    {
+      "name": "Synchronization"
+    },
+    {
+      "name": "Certificates"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "operationId": "getHealth",
+        "summary": "Check API health",
+        "responses": {
+          "200": {
+            "description": "Service is healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/curriculum/manifest": {
+      "get": {
+        "tags": [
+          "Curriculum"
+        ],
+        "operationId": "getCurriculumManifest",
+        "summary": "Get the published curriculum manifest",
+        "parameters": [
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Published manifest",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurriculumManifest"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Manifest unchanged"
+          },
+          "503": {
+            "description": "No published manifest is currently available"
+          }
+        }
+      }
+    },
+    "/sync/operations": {
+      "post": {
+        "tags": [
+          "Synchronization"
+        ],
+        "operationId": "submitSyncOperations",
+        "summary": "Submit idempotent learner synchronization operations",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyncBatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Per-operation acceptance and conflict outcomes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncBatchResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "409": {
+            "description": "Batch cannot be reconciled safely"
+          },
+          "422": {
+            "description": "Invalid operation batch"
+          }
+        }
+      }
+    },
+    "/certificates/{verificationId}": {
+      "get": {
+        "tags": [
+          "Certificates"
+        ],
+        "operationId": "verifyCertificate",
+        "summary": "Verify a certificate using its opaque public identifier",
+        "parameters": [
+          {
+            "name": "verificationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 20,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Minimal certificate verification result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CertificateVerification"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Certificate not found or not publicly verifiable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "Bearer token; concrete authentication mechanism is selected during API implementation."
+      }
+    },
+    "schemas": {
+      "HealthResponse": {
+        "type": "object",
+        "required": [
+          "status",
+          "apiVersion"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok"
+          },
+          "apiVersion": {
+            "type": "string",
+            "const": "v1"
+          }
+        }
+      },
+      "CurriculumManifest": {
+        "type": "object",
+        "required": [
+          "manifestVersion",
+          "curriculumVersion",
+          "publishedAt",
+          "packages"
+        ],
+        "properties": {
+          "manifestVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "curriculumVersion": {
+            "type": "string",
+            "minLength": 1
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "packages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "packageId",
+                "version",
+                "uri",
+                "sha256"
+              ],
+              "properties": {
+                "packageId": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                },
+                "uri": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-fA-F0-9]{64}$"
+                }
+              }
+            }
+          }
+        }
+      },
+      "SyncOperation": {
+        "type": "object",
+        "required": [
+          "operationId",
+          "entityType",
+          "entityId",
+          "operationType",
+          "baseRevision",
+          "payload",
+          "occurredAt"
+        ],
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "entityType": {
+            "type": "string",
+            "enum": [
+              "progress",
+              "writing",
+              "practice_attempt",
+              "device_state"
+            ]
+          },
+          "entityId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "operationType": {
+            "type": "string",
+            "enum": [
+              "create",
+              "update",
+              "delete"
+            ]
+          },
+          "baseRevision": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "payload": {
+            "type": "object"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "SyncBatch": {
+        "type": "object",
+        "required": [
+          "deviceId",
+          "operations"
+        ],
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "operations": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/SyncOperation"
+            }
+          }
+        }
+      },
+      "SyncBatchResult": {
+        "type": "object",
+        "required": [
+          "results"
+        ],
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "operationId",
+                "status"
+              ],
+              "properties": {
+                "operationId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "accepted",
+                    "duplicate",
+                    "conflict",
+                    "rejected"
+                  ]
+                },
+                "serverRevision": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "CertificateVerification": {
+        "type": "object",
+        "required": [
+          "authentic",
+          "achievementStatus"
+        ],
+        "properties": {
+          "authentic": {
+            "type": "boolean"
+          },
+          "achievementStatus": {
+            "type": "string",
+            "enum": [
+              "achieved",
+              "corrected",
+              "revoked",
+              "unknown"
+            ]
+          },
+          "certificateType": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "level": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 6
+          },
+          "displayName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "issuedOn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "curriculumVersion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "assessmentVersion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
