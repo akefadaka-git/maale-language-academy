@@ -4,15 +4,12 @@ on:
   push:
     branches:
       - feat/a3-foundation
-  pull_request:
-    branches:
-      - main
 
 permissions:
   contents: read
 
 concurrency:
-  group: academy-validation-${{ github.event.pull_request.head.ref || github.ref_name }}
+  group: academy-validation-${{ github.ref_name }}
   cancel-in-progress: true
 
 jobs:
@@ -59,4 +56,4 @@ jobs:
           DB_DATABASE: ":memory:"
           CACHE_STORE: array
           SESSION_DRIVER: array
-        run: php artisan test --testsuite=Feature
+        run: vendor/bin/phpunit --testsuite Feature
