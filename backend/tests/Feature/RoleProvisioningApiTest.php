@@ -99,7 +99,7 @@ class RoleProvisioningApiTest extends TestCase
             ->postJson("/api/v1/admin/users/{$target->id}/roles", $payload)
             ->assertStatus(409);
 
-        $this->assertSame(1, DB::table('user_roles')->count());
+        $this->assertSame(1, DB::table('user_roles')->where('user_id', $target->id)->count());
         $this->assertSame(1, DB::table('audit_events')->count());
     }
 
@@ -129,7 +129,7 @@ class RoleProvisioningApiTest extends TestCase
             ])
             ->assertForbidden();
 
-        $this->assertDatabaseCount('user_roles', 0);
+        $this->assertDatabaseCount('user_roles', 1); // The actor's pre-existing provisioning role remains unchanged.
         $this->assertDatabaseCount('audit_events', 0);
     }
 
@@ -144,7 +144,7 @@ class RoleProvisioningApiTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonValidationErrors('reason');
 
-        $this->assertDatabaseCount('user_roles', 0);
+        $this->assertDatabaseCount('user_roles', 1); // Only the actor's pre-existing provisioning role exists.
         $this->assertDatabaseCount('audit_events', 0);
     }
 
